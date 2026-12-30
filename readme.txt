@@ -4,7 +4,7 @@ Tags: sales tax, vat, gst, woocommerce tax, tax rates
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -85,6 +85,9 @@ Deleting the plugin removes its settings, its tax data tables and its scheduled 
 6. Adding a customer's exemption certificate, with its states, reason, dates and a copy kept on your site.
 
 == Changelog ==
+
+= 1.1.2 =
+* Fixed: a product category without a sales tax code of its own now uses its parent category's, as its field says. Before, products in it were taxed as if no category had a code. If you set a code only on a parent category, tax on products in its subcategories can change with this update.
 
 = 1.1.1 =
 * Changed: the Transactions and Exemptions lists have their page buttons above and below the table, with a menu for how many rows to show. Turning a page no longer reloads the screen.

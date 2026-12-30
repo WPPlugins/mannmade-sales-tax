@@ -3,7 +3,7 @@
  * Plugin Name:       MannMade Sales Tax
  * Plugin URI:        https://opentaxrates.org/plugins/
  * Description:       Free sales tax, VAT and GST for WooCommerce: rates down to the street address, worked out on your own site from signed official data. No fee per order and no license.
- * Version:           1.1.1
+ * Version:           1.1.2
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- MANNMADE_SALES_TAX_ is the plugin's constant prefix.
-define( 'MANNMADE_SALES_TAX_VERSION', '1.1.1' );
+define( 'MANNMADE_SALES_TAX_VERSION', '1.1.2' );
 define( 'MANNMADE_SALES_TAX_PATH', plugin_dir_path( __FILE__ ) );
 define( 'MANNMADE_SALES_TAX_URL', plugin_dir_url( __FILE__ ) );
 // phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound

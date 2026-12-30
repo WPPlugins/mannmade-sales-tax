@@ -335,7 +335,8 @@ class MannMade_Tax_Admin { // phpcs:ignore WordPress.NamingConventions.PrefixAll
 
 	/**
 	 * Published products that aren't shipped and have no tax code of their
-	 * own, from their parent or from a category: the ones the setting decides.
+	 * own, from their parent or from a category or one above it: the ones the
+	 * setting decides.
 	 * Kept five minutes: it reads every virtual product (0.8 s for 8,500).
 	 */
 	public static function unshipped_without_code(): int {
@@ -349,7 +350,7 @@ class MannMade_Tax_Admin { // phpcs:ignore WordPress.NamingConventions.PrefixAll
 		$known = array_flip( array_merge( // lookups of their own: one query with the product or its parent in each took two minutes on 8,500 products
 			$wpdb->get_col( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value <> ''", MannMade_Tax_Woo::CODE_META ) ),
 			$wpdb->get_col( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_tax_status' AND meta_value = 'none'" ),
-			$wpdb->get_col( $wpdb->prepare( "SELECT r.object_id FROM {$wpdb->termmeta} m INNER JOIN {$wpdb->term_taxonomy} t ON t.term_id = m.term_id AND t.taxonomy = 'product_cat' INNER JOIN {$wpdb->term_relationships} r ON r.term_taxonomy_id = t.term_taxonomy_id WHERE m.meta_key = %s AND m.meta_value <> ''", MannMade_Tax_Woo::CODE_META ) )
+			self::products_with_category_code()
 		) );
 		// phpcs:enable
 		$found = array();
@@ -360,6 +361,25 @@ class MannMade_Tax_Admin { // phpcs:ignore WordPress.NamingConventions.PrefixAll
 		}
 		set_transient( self::UNSHIPPED_COUNT, count( $found ), 5 * MINUTE_IN_SECONDS );
 		return count( $found );
+	}
+
+	/** @return array<int|string> IDs of the products in a category that has a tax code, or in one below it. */
+	private static function products_with_category_code(): array {
+		$coded = get_terms( array(
+			'taxonomy'   => 'product_cat',
+			'hide_empty' => false,
+			'fields'     => 'ids',
+			'meta_query' => array( array( 'key' => MannMade_Tax_Woo::CODE_META, 'value' => '', 'compare' => '!=' ) ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- product categories only, and the count is kept five minutes.
+		) );
+		if ( is_wp_error( $coded ) || ! $coded ) {
+			return array();
+		}
+		$all = $coded;
+		foreach ( $coded as $id ) {
+			$all = array_merge( $all, (array) get_term_children( $id, 'product_cat' ) );
+		}
+		$found = get_objects_in_term( array_unique( $all ), 'product_cat' );
+		return is_wp_error( $found ) ? array() : $found;
 	}
 
 	/**

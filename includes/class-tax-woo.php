@@ -798,8 +798,8 @@ class MannMade_Tax_Woo { // phpcs:ignore WordPress.NamingConventions.PrefixAllGl
 
 	/**
 	 * A product's tax code: its own, else its parent's (variations), else its
-	 * deepest category's default, else the store's code for products that
-	 * aren't shipped, else '' (the package default applies: goods).
+	 * deepest category's default (a category without one uses its parent's),
+	 * else the store's code for products that aren't shipped, else '' (the package default applies: goods).
 	 */
 	public static function code_for( WC_Product $product ): string {
 		$key = 'code|' . $product->get_id();
@@ -814,11 +814,18 @@ class MannMade_Tax_Woo { // phpcs:ignore WordPress.NamingConventions.PrefixAllGl
 		if ( $code === '' && $base ) {
 			$depth = -1;
 			foreach ( (array) $base->get_category_ids() as $term_id ) {
-				$term_code = (string) get_term_meta( $term_id, self::CODE_META, true );
-				$d         = count( get_ancestors( $term_id, 'product_cat', 'taxonomy' ) );
-				if ( $term_code !== '' && $d > $depth ) {
-					$code  = $term_code;
-					$depth = $d;
+				$line = array_merge( array( $term_id ), get_ancestors( $term_id, 'product_cat', 'taxonomy' ) ); // the category, its parent, and so on up
+				foreach ( $line as $up => $id ) {
+					$term_code = (string) get_term_meta( $id, self::CODE_META, true );
+					if ( $term_code === '' ) {
+						continue;
+					}
+					$d = count( $line ) - 1 - $up;
+					if ( $d > $depth ) {
+						$code  = $term_code;
+						$depth = $d;
+					}
+					break;
 				}
 			}
 		}
